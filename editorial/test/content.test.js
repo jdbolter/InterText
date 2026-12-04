@@ -73,7 +73,9 @@ test('buildAll writes a portable editor index and validated section snapshot', (
     assert.ok(paper.sections.every(section => section.fundCounts.candidate === 0));
     const proofs = index.works.find(work => work.id === 'digital-plenitude');
     assert.ok(proofs.sections.every(section => section.readiness === 'packaged'));
-    assert.ok(proofs.sections.every(section => section.fundCounts.accepted === 0 && section.fundCounts.candidate === 0));
+    // H-037: the book's funds start empty except for two entries accepted in section 1 (The Great Divide).
+    assert.equal(proofs.sections.reduce((n, section) => n + section.fundCounts.accepted, 0), 2);
+    assert.ok(proofs.sections.every(section => section.fundCounts.candidate === 0));
     assert.ok(fs.existsSync(path.join(outputRoot, 'index.json')));
     assert.ok(fs.existsSync(path.join(outputRoot, 'digital-plenitude', 'shocking-art.json')));
   } finally {

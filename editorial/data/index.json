@@ -13,11 +13,11 @@
           "package": "sections/great-divide/section.json",
           "readiness": "packaged",
           "packageUrl": "data/digital-plenitude/great-divide.json",
-          "versionId": "dp-great-divide-v002",
+          "versionId": "dp-great-divide-v003",
           "passageCount": 3,
           "fundCounts": {
             "candidate": 0,
-            "accepted": 0,
+            "accepted": 2,
             "superseded": 0,
             "rejected": 0
           }

@@ -1,14 +1,62 @@
 {
   "schemaVersion": 1,
   "editionId": "digital-plenitude-proofs",
-  "versionId": "dp-great-divide-v002",
-  "parentVersionId": "dp-great-divide-v001",
-  "createdAt": "2026-11-03T00:00:00Z",
+  "versionId": "dp-great-divide-v003",
+  "parentVersionId": "dp-great-divide-v002",
+  "createdAt": "2026-12-04T00:00:00Z",
   "source": {
     "type": "authored",
     "path": "digital-plenitude/source_texts/sections/section-1.md"
   },
   "spineFile": "spine.md",
-  "fundEntries": [],
-  "changeSummary": "Faithful structural package of the proofs' chapter 1, section 1 (The Great Divide); one passage per paragraph; no prose changes and no initial fund entries. v002 (Jay, 2026-11-03): Abramović's MoMA piece corrected from \"a thirty-day event\" to \"a performance ... that ran daily for more than two months\" (it ran 14 March to 31 May 2010), as first made by the evolving edition on 2026-11-02; \"after other\" mended to \"after another\"."
+  "fundEntries": [
+    {
+      "id": "jay-z-case-not-bridge",
+      "title": "JAY-Z as a case, not a bridge",
+      "anchors": [
+        "great-divide-p01",
+        "great-divide-p03"
+      ],
+      "kind": "extension",
+      "status": "accepted",
+      "markdownFile": "fund/jay-z-case-not-bridge.md",
+      "useWhen": "A reader asks whether JAY-Z is a pivotal figure who bridges the divide or only a symbol of it.",
+      "thread": null,
+      "sourceStatus": "not-required",
+      "sources": [],
+      "provenance": {
+        "type": "model-editor",
+        "sessionId": "intertext-mwuw7v1l-gbnnmbcrtp4",
+        "turns": [
+          2
+        ],
+        "artifactPath": null
+      }
+    },
+    {
+      "id": "stiles-living-poem-medium-crossing",
+      "title": "Sasha Stiles: crossing the line as technique, not celebrity",
+      "anchors": [
+        "great-divide-p03"
+      ],
+      "kind": "qualification",
+      "status": "accepted",
+      "markdownFile": "fund/stiles-living-poem-medium-crossing.md",
+      "useWhen": "A reader wants a recent example of the divide dissolving, or asks whether such crossings always depend on popular celebrity.",
+      "thread": null,
+      "sourceStatus": "not-required",
+      "sources": [],
+      "provenance": {
+        "type": "model-editor",
+        "sessionId": "intertext-mwuw7v1l-gbnnmbcrtp4",
+        "turns": [
+          2,
+          3,
+          4
+        ],
+        "artifactPath": null
+      }
+    }
+  ],
+  "changeSummary": "Faithful structural package of the proofs' chapter 1, section 1 (The Great Divide); one passage per paragraph; no prose changes and no initial fund entries. v002 (Jay, 2026-11-03): Abramović's MoMA piece corrected from \"a thirty-day event\" to \"a performance ... that ran daily for more than two months\" (it ran 14 March to 31 May 2010), as first made by the evolving edition on 2026-11-02; \"after other\" mended to \"after another\". v003 (Jay, 2026-12-04): two fund entries, jay-z-case-not-bridge and stiles-living-poem-medium-crossing, brought in from the evolving edition (accepted in the author editor from the section's live version) so that they survive a purge of the KV database; the spine is unchanged."
 }

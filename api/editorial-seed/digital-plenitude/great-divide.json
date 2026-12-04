@@ -5,9 +5,9 @@
   "sectionOrder": 1,
   "title": "The Great Divide",
   "editionId": "digital-plenitude-proofs",
-  "versionId": "dp-great-divide-v002",
-  "parentVersionId": "dp-great-divide-v001",
-  "createdAt": "2026-11-03T00:00:00Z",
+  "versionId": "dp-great-divide-v003",
+  "parentVersionId": "dp-great-divide-v002",
+  "createdAt": "2026-12-04T00:00:00Z",
   "source": {
     "type": "authored",
     "path": "digital-plenitude/source_texts/sections/section-1.md"
@@ -26,6 +26,54 @@
       "markdown": "But what does this performance say about those times? What does it mean to be an artist today, and why does JAY-Z want to portray himself as one? The video is supposed to celebrate the openness of a culture in which traditional art and rap come together, and it perhaps does that for millions of viewers. One fan, Keith Hunt, comments on the YouTube video: “Rap is a complex and beautiful art form. And JAY-Z is one of the best of all time in this medium. I don’t see anything weird about one of the best artists in his medium sharing his art at an art gallery.” Yet the video provoked reactions from both the art community and the rap community. Some regarded it as derivative or silly; others criticized it simply as poor rap (that is, they judged it by the standards of the rap community, not the art world). The video, the performance, the comments by fans and artists, the reactions in the press and online—all reflect the complex and uncertain status of art among the various communities of our media culture. The great division between elite art and popular culture has almost, but not quite, vanished. What replaces that division is not a consensus about art, but the diverse judgments of these many communities. Each community is free to define its art as central, and some do, but they cannot enforce their definition across our culture, as the elites of the nineteenth and twentieth centuries were able to do. As we shall see, this is what the plenitude means for art today."
     }
   ],
-  "fundEntries": [],
-  "changeSummary": "Faithful structural package of the proofs' chapter 1, section 1 (The Great Divide); one passage per paragraph; no prose changes and no initial fund entries. v002 (Jay, 2026-11-03): Abramović's MoMA piece corrected from \"a thirty-day event\" to \"a performance ... that ran daily for more than two months\" (it ran 14 March to 31 May 2010), as first made by the evolving edition on 2026-11-02; \"after other\" mended to \"after another\"."
+  "fundEntries": [
+    {
+      "id": "jay-z-case-not-bridge",
+      "title": "JAY-Z as a case, not a bridge",
+      "anchors": [
+        "great-divide-p01",
+        "great-divide-p03"
+      ],
+      "kind": "extension",
+      "status": "accepted",
+      "useWhen": "A reader asks whether JAY-Z is a pivotal figure who bridges the divide or only a symbol of it.",
+      "thread": null,
+      "sourceStatus": "not-required",
+      "sources": [],
+      "provenance": {
+        "type": "model-editor",
+        "sessionId": "intertext-mwuw7v1l-gbnnmbcrtp4",
+        "turns": [
+          2
+        ],
+        "artifactPath": null
+      },
+      "markdown": "JAY-Z is less a person who spans the divide than a case in which it can be seen dissolving. By 2013 the elite art world had long absorbed popular and commercial material, and his list of Rothko, Warhol, Basquiat and Bacon, in no evident order, shows how lightly he carries the tradition. Peter Bürger described the condition behind this: after the historical avant-garde, the radically disparate exists side by side, and no movement can claim to be more advanced than another (Bürger 1984, 63). He is more than a symbol, since he states a purpose and claims the title of artist from inside a gallery. But his reach has limits, and the split reception shows them. In 1939 Clement Greenberg asked what perspective could relate a T. S. Eliot poem to a Tin Pan Alley song, and answered by dividing culture into avant-garde and kitsch (Greenberg 1939). No such shared perspective now exists for JAY-Z to occupy or overturn."
+    },
+    {
+      "id": "stiles-living-poem-medium-crossing",
+      "title": "Sasha Stiles: crossing the line as technique, not celebrity",
+      "anchors": [
+        "great-divide-p03"
+      ],
+      "kind": "qualification",
+      "status": "accepted",
+      "useWhen": "A reader wants a recent example of the divide dissolving, or asks whether such crossings always depend on popular celebrity.",
+      "thread": null,
+      "sourceStatus": "not-required",
+      "sources": [],
+      "provenance": {
+        "type": "model-editor",
+        "sessionId": "intertext-mwuw7v1l-gbnnmbcrtp4",
+        "turns": [
+          2,
+          3,
+          4
+        ],
+        "artifactPath": null
+      },
+      "markdown": "A later parallel is Sasha Stiles's *A LIVING POEM*, shown at MoMA in 2025–26: a poem co-written with an AI trained on her own voice and rewritten hourly in the museum's lobby (Stiles 2025). Stiles is not a popular artist in JAY-Z's sense. Her standing rests mostly on art and literary circles, and MoMA is a classic institution of consecration. What is popular here is the medium, since machine-generated text comes from the technology industry and everyday digital life. JAY-Z crossed the old line as a person, bringing a mass audience and the standards of rap. Stiles's work crosses it as a technique and needs no celebrity. Both cases leave institutions like Pace and MoMA in place as sites of consecration. What differs is who judges: a poet, a technologist and a museum visitor may each apply different standards, and no shared perspective settles between them."
+    }
+  ],
+  "changeSummary": "Faithful structural package of the proofs' chapter 1, section 1 (The Great Divide); one passage per paragraph; no prose changes and no initial fund entries. v002 (Jay, 2026-11-03): Abramović's MoMA piece corrected from \"a thirty-day event\" to \"a performance ... that ran daily for more than two months\" (it ran 14 March to 31 May 2010), as first made by the evolving edition on 2026-11-02; \"after other\" mended to \"after another\". v003 (Jay, 2026-12-04): two fund entries, jay-z-case-not-bridge and stiles-living-poem-medium-crossing, brought in from the evolving edition (accepted in the author editor from the section's live version) so that they survive a purge of the KV database; the spine is unchanged."
 }
