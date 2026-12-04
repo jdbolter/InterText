@@ -49,7 +49,7 @@ function sampleVisibleContext() {
 
 test('chooseAction returns a validated action on a well-formed first response', async () => {
   const client = fakeClient([validActionJson()]);
-  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('curious') });
+  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('undergrad-student') });
   const action = await reader.chooseAction(sampleVisibleContext());
   assert.equal(action.action, 'continue');
   assert.equal(client.calls.length, 1);
@@ -60,7 +60,7 @@ test('chooseAction retries once on an invalid first response and succeeds', asyn
     validActionJson({ action: 'message', message: null }), // invalid: message action needs a message
     validActionJson({ action: 'message', message: 'Now valid.' }),
   ]);
-  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('curious') });
+  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('undergrad-student') });
   const action = await reader.chooseAction(sampleVisibleContext());
   assert.equal(action.message, 'Now valid.');
   assert.equal(client.calls.length, 2);
@@ -74,7 +74,7 @@ test('chooseAction throws a clear error if both attempts are invalid', async () 
     validActionJson({ action: 'navigate', target_section: null }),
     validActionJson({ action: 'navigate', target_section: null }),
   ]);
-  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('curious') });
+  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('undergrad-student') });
   await assert.rejects(() => reader.chooseAction(sampleVisibleContext()), /invalid action twice/);
 });
 
@@ -88,7 +88,7 @@ test('wraps a 401 from OpenAI into a clear, key-free error', async () => {
       },
     },
   };
-  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('curious') });
+  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('undergrad-student') });
   await assert.rejects(() => reader.chooseAction(sampleVisibleContext()), /rejected the API key/);
 });
 
@@ -102,7 +102,7 @@ test('wraps a 404 from OpenAI into a clear model-name error', async () => {
       },
     },
   };
-  const reader = createReader({ client, model: 'gpt-nonexistent', profile: getProfile('curious') });
+  const reader = createReader({ client, model: 'gpt-nonexistent', profile: getProfile('undergrad-student') });
   await assert.rejects(() => reader.chooseAction(sampleVisibleContext()), /gpt-nonexistent.*not found/s);
 });
 
@@ -125,14 +125,14 @@ test('buildInput includes the table of contents and current section, and never t
 
 test('the persona/system instructions never mention InterText\'s own config or source text', async () => {
   const client = fakeClient([validActionJson()]);
-  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('skeptical') });
+  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('skeptical-colleague') });
   await reader.chooseAction(sampleVisibleContext());
   const sentInstructions = client.calls[0].instructions;
   assert.doesNotMatch(sentInstructions, /config\.js|behavioralInstructions|source_texts/i);
 });
 
-test('skeptical and collaborative readers receive optional, bounded web search', async () => {
-  for (const profileId of ['skeptical', 'collaborative']) {
+test('the colleagues receive optional, bounded web search', async () => {
+  for (const profileId of ['skeptical-colleague', 'cooperative-colleague']) {
     const client = fakeClient([validActionJson()]);
     const reader = createReader({ client, model: 'gpt-test', profile: getProfile(profileId) });
     await reader.chooseAction(sampleVisibleContext());
@@ -143,9 +143,9 @@ test('skeptical and collaborative readers receive optional, bounded web search',
   }
 });
 
-test('curious reader receives no web-search tool', async () => {
+test('the undergraduate receives no web-search tool', async () => {
   const client = fakeClient([validActionJson()]);
-  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('curious') });
+  const reader = createReader({ client, model: 'gpt-test', profile: getProfile('undergrad-student') });
   await reader.chooseAction(sampleVisibleContext());
   assert.equal(client.calls[0].tools, undefined);
   assert.equal(client.calls[0].tool_choice, undefined);

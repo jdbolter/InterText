@@ -10,14 +10,15 @@ test('applies defaults with no arguments', () => {
   assert.equal(opts.help, false);
   assert.equal(opts.text, 'digital-plenitude');
   assert.equal(opts.section, 1);
-  assert.equal(opts.profile, 'curious');
+  assert.equal(opts.profile, 'skeptical-colleague');
+  assert.equal(opts.card, true);
   assert.equal(opts.turns, 10);
   assert.equal(opts.edition, 'evolving');
 });
 
 test('parses the example from the feature request', () => {
-  const opts = parseArgs(['--profile', 'curious', '--section', '1', '--turns', '10']);
-  assert.equal(opts.profile, 'curious');
+  const opts = parseArgs(['--profile', 'undergrad-student', '--section', '1', '--turns', '10']);
+  assert.equal(opts.profile, 'undergrad-student');
   assert.equal(opts.section, 1);
   assert.equal(opts.turns, 10);
 });
@@ -31,8 +32,14 @@ test('rejects an unknown text', () => {
   assert.throws(() => parseArgs(['--text', 'nonexistent']), /--text must be one of/);
 });
 
-test('rejects an unknown profile', () => {
+test('rejects an unknown profile, and the retired ones', () => {
   assert.throws(() => parseArgs(['--profile', 'grumpy']), /--profile must be one of/);
+  assert.throws(() => parseArgs(['--profile', 'curious']), /--profile must be one of/);
+});
+
+test('--no-card turns the reading card off', () => {
+  assert.equal(parseArgs(['--no-card']).card, false);
+  assert.equal(parseArgs([]).card, true);
 });
 
 test('rejects a non-positive section number', () => {

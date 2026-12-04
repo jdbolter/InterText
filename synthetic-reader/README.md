@@ -26,7 +26,7 @@ You need:
 2. **An OpenAI key:** `OPENAI_API_KEY=…` in `.env.local`. A key exported in the shell overrides it for one run.
 
 ```bash
-npm run synthetic-reader -- --text digital-plenitude --profile curious --section 1 --turns 10
+npm run synthetic-reader -- --text digital-plenitude --profile skeptical-colleague --section 1 --turns 10
 ```
 
 The run writes a timestamped folder under `synthetic-reader/output/` (gitignored).
@@ -36,8 +36,9 @@ The run writes a timestamped folder under `synthetic-reader/output/` (gitignored
 ```
 --text <id>            digital-plenitude | intertext-paper          (default: digital-plenitude)
 --section <n>          1-based section to start in                  (default: 1)
---profile <id>         curious | skeptical | collaborative | general | student
-                                                                    (default: curious)
+--profile <id>         skeptical-colleague | cooperative-colleague | undergrad-student
+                                                                    (default: skeptical-colleague)
+--no-card              give the reader its manner only, without its reading card
 --turns <n>            maximum turns before the run stops itself    (default: 10)
 --edition <name>       evolving | original | editorial-spine | editorial-fund
                                                                     (default: evolving)
@@ -59,19 +60,21 @@ The run writes a timestamped folder under `synthetic-reader/output/` (gitignored
 
 ## Reader profiles
 
-Each profile in `lib/profiles.js` is a natural-language persona given to the reader model as instructions, separate from any prompt in InterText's own configs, so the model decides in character what such a reader would do each turn. Shared framing lives in `lib/openaiReader.js`.
+Three profiles, in `lib/profiles.js` (H-036). Each has two parts. The **manner** is a natural-language persona given to the reader model as instructions, so the model decides in character what such a reader would do each turn. The **card** is what the reader has read and brings with it, kept as data (author, title, year, what the reader took from it) and rendered into a paragraph after the manner. Both are separate from any prompt in InterText's own configs. Shared framing lives in `lib/openaiReader.js`.
 
 | Profile | Persona | Web search |
 |---|---|:-:|
-| `curious` | nonspecialist who follows closely, asks clarifying questions, brings in general reading and experience | no |
-| `skeptical` | academic in an adjacent field who notices unsupported claims and asks for evidence and counterexamples | yes |
-| `collaborative` | knowledgeable reader who wants the work stronger, attentive to prose, rhythm and movement, and does not reflexively ask for evidence | yes |
-| `general` | the educated general reader the book is written for, who reads for the argument, rarely nitpicks, and writes one to three plain spoken sentences | yes |
-| `student` | second-year undergraduate with the chapter assigned, who asks what terms mean and says the argument back to check it | no |
+| `skeptical-colleague` | communication and media studies scholar, committed to the posthumanist project in a scholarly way, who asks for evidence and counterexamples; reads Haraway, Butler, Hayles, Barad, Hall, Gitelman, Zuboff | yes |
+| `cooperative-colleague` | digital media and electronic literature scholar who wants the work stronger, attentive to prose, rhythm and movement, and does not reflexively ask for evidence; reads Ong, Landow, Murray, Manovich, Hayles, Moretti | yes |
+| `undergrad-student` | second-year undergraduate with the chapter assigned and one intro course behind them, who asks what terms mean and says the argument back to check it; knows McLuhan, Benjamin and Jenkins only from excerpts | no |
+
+A reader brings a work from its card in only when the text's claim touches it, at most one turn in three, and recalls it as a person does, in outline and sometimes wrong. `--no-card` gives a reader its manner alone, to show what the card adds. The rendered prompt is recorded in `session.json` (`meta.profilePrompt`), with `meta.cardApplied`.
+
+The cards are independent of the book's own references, on purpose. A test lists which works are in `digital-plenitude/source_texts/references.json` (Murray 1997, Manovich 2001, McLuhan 1964, Benjamin 1936, Jenkins 2006) and fails if that changes, so the overlap stays deliberate.
 
 Search is bounded: at most two search calls per turn, used to test a consequential claim, find primary evidence or check a comparison, and not on every turn. When research informs a message, the reader names the source and URL so it stays visible in the transcript. Search results never expose the text's instructions or source files.
 
-To add a profile, add an entry to `PROFILES` in `lib/profiles.js` with `id`, `name`, `description`, `allowWebSearch` and `instructions`, and list it in the usage text and tests.
+To add a profile, add an entry to `PROFILE_DEFS` in `lib/profiles.js` with `id`, `name`, `description`, `allowWebSearch`, `manner` and `card` (`who`, `knows`, `works`, and optionally `life`, `assumes`, `habit`, `use`), and list it in the tests. Earlier rounds used the retired profiles `curious`, `skeptical`, `collaborative`, `general` and `student`; their transcripts keep those ids, and the rounds' commits still have them.
 
 ## What is recorded
 

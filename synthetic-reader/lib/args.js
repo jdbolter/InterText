@@ -10,7 +10,8 @@ const { DEFAULT_BASE_URL } = require('./env');
 const DEFAULTS = {
   text: 'digital-plenitude',
   section: 1,
-  profile: 'curious',
+  profile: 'skeptical-colleague',
+  card: true,
   turns: 10,
   baseUrl: DEFAULT_BASE_URL,
   edition: 'evolving',
@@ -26,6 +27,7 @@ Options:
   --text <id>            Text to read. One of: ${listTextIds().join(', ')}. Default: ${DEFAULTS.text}
   --section <n>           1-based section number to start in. Default: ${DEFAULTS.section}
   --profile <id>          Reader profile. One of: ${listProfileIds().join(', ')}. Default: ${DEFAULTS.profile}
+  --no-card               Give the reader its manner only, without its reading card (to show what the card adds).
   --turns <n>             Maximum number of turns before the run stops automatically. Default: ${DEFAULTS.turns}
   --edition <name>        evolving | original | editorial-spine | editorial-fund. Default: ${DEFAULTS.edition}
   --base-url <url>        Base URL of the running InterText server. Default: ${DEFAULTS.baseUrl}
@@ -58,6 +60,9 @@ function parseArgs(argv) {
         break;
       case '--profile':
         opts.profile = next(arg);
+        break;
+      case '--no-card':
+        opts.card = false;
         break;
       case '--turns':
         opts.turns = Number(next(arg));

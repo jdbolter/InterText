@@ -18,7 +18,7 @@ function requireOpenAiApiKey(env = process.env) {
         '  Set it for this shell, e.g.:\n' +
         '    export OPENAI_API_KEY=sk-...\n' +
         '  or prefix the command:\n' +
-        '    OPENAI_API_KEY=sk-... npm run synthetic-reader -- --profile curious --section 1'
+        '    OPENAI_API_KEY=sk-... npm run synthetic-reader -- --profile skeptical-colleague --section 1'
     );
   }
   return key;

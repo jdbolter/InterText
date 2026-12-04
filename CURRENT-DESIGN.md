@@ -50,7 +50,7 @@ A local, unauthenticated editor (`npm run editorial-preview`) shows every sectio
 
 ## Synthetic readers
 
-`synthetic-reader/` drives the real reading endpoint with an OpenAI model playing a reader (curious, skeptical, collaborative, general, student). The reader sees only what a human sees. Readings are an editorial instrument: transcripts and the readers' private reflections show where an argument is unclear, repetitive, overstated or hard to enter, and where the text's voice or pacing fails. They guide revision of the authored text, the instructions and the section structure; they do not stand in for observing real readers.
+`synthetic-reader/` drives the real reading endpoint with an OpenAI model playing a reader (a skeptical colleague, a cooperative colleague, an undergraduate student; each has a manner and a reading card of works it knows, H-036). The reader sees only what a human sees. Readings are an editorial instrument: transcripts and the readers' private reflections show where an argument is unclear, repetitive, overstated or hard to enter, and where the text's voice or pacing fails. They guide revision of the authored text, the instructions and the section structure; they do not stand in for observing real readers.
 
 ## Current limits
 

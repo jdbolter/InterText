@@ -29,7 +29,7 @@ async function main(argv) {
   }
 
   const textEntry = getText(opts.text);
-  const profile = getProfile(opts.profile);
+  const profile = getProfile(opts.profile, { card: opts.card });
   const { sections } = extractPublicSectionData(textEntry);
 
   if (opts.section > sections.length) {
@@ -91,6 +91,8 @@ async function main(argv) {
     startSectionIndex: opts.section - 1,
     profileId: profile.id,
     profileName: profile.name,
+    cardApplied: profile.cardApplied,
+    profilePrompt: profile.instructions,
     edition: opts.edition,
     readerModel,
     baseUrl: opts.baseUrl,
