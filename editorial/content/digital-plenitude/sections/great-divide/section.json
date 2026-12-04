@@ -44,8 +44,17 @@
       "markdownFile": "fund/stiles-living-poem-medium-crossing.md",
       "useWhen": "A reader wants a recent example of the divide dissolving, or asks whether such crossings always depend on popular celebrity.",
       "thread": null,
-      "sourceStatus": "not-required",
-      "sources": [],
+      "sourceStatus": "verified",
+      "sources": [
+        {
+          "title": "MoMA: Sasha Stiles, A LIVING POEM",
+          "url": "https://www.moma.org/calendar/exhibitions/5839"
+        },
+        {
+          "title": "MoMA press release: Sasha Stiles: A LIVING POEM",
+          "url": "https://press.moma.org/?p=29740"
+        }
+      ],
       "provenance": {
         "type": "model-editor",
         "sessionId": "intertext-mwuw7v1l-gbnnmbcrtp4",
@@ -58,5 +67,5 @@
       }
     }
   ],
-  "changeSummary": "Faithful structural package of the proofs' chapter 1, section 1 (The Great Divide); one passage per paragraph; no prose changes and no initial fund entries. v002 (Jay, 2026-11-03): Abramović's MoMA piece corrected from \"a thirty-day event\" to \"a performance ... that ran daily for more than two months\" (it ran 14 March to 31 May 2010), as first made by the evolving edition on 2026-11-02; \"after other\" mended to \"after another\". v003 (Jay, 2026-12-04): two fund entries, jay-z-case-not-bridge and stiles-living-poem-medium-crossing, brought in from the evolving edition (accepted in the author editor from the section's live version) so that they survive a purge of the KV database; the spine is unchanged."
+  "changeSummary": "Faithful structural package of the proofs' chapter 1, section 1 (The Great Divide); one passage per paragraph; no prose changes and no initial fund entries. v002 (Jay, 2026-11-03): Abramović's MoMA piece corrected from \"a thirty-day event\" to \"a performance ... that ran daily for more than two months\" (it ran 14 March to 31 May 2010), as first made by the evolving edition on 2026-11-02; \"after other\" mended to \"after another\". v003 (Jay, 2026-12-04): two fund entries, jay-z-case-not-bridge and stiles-living-poem-medium-crossing, brought in from the evolving edition (accepted in the author editor from the section's live version) so that they survive a purge of the KV database; the spine is unchanged. The Stiles entry's factual claims (MoMA, 2025-26, the lobby, rewritten every 60 minutes, an AI trained on her voice) were checked against MoMA's exhibition page and press release on 2026-12-04 and the entry marked verified."
 }

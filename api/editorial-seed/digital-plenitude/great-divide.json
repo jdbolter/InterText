@@ -60,8 +60,17 @@
       "status": "accepted",
       "useWhen": "A reader wants a recent example of the divide dissolving, or asks whether such crossings always depend on popular celebrity.",
       "thread": null,
-      "sourceStatus": "not-required",
-      "sources": [],
+      "sourceStatus": "verified",
+      "sources": [
+        {
+          "title": "MoMA: Sasha Stiles, A LIVING POEM",
+          "url": "https://www.moma.org/calendar/exhibitions/5839"
+        },
+        {
+          "title": "MoMA press release: Sasha Stiles: A LIVING POEM",
+          "url": "https://press.moma.org/?p=29740"
+        }
+      ],
       "provenance": {
         "type": "model-editor",
         "sessionId": "intertext-mwuw7v1l-gbnnmbcrtp4",
@@ -75,5 +84,5 @@
       "markdown": "A later parallel is Sasha Stiles's *A LIVING POEM*, shown at MoMA in 2025–26: a poem co-written with an AI trained on her own voice and rewritten hourly in the museum's lobby (Stiles 2025). Stiles is not a popular artist in JAY-Z's sense. Her standing rests mostly on art and literary circles, and MoMA is a classic institution of consecration. What is popular here is the medium, since machine-generated text comes from the technology industry and everyday digital life. JAY-Z crossed the old line as a person, bringing a mass audience and the standards of rap. Stiles's work crosses it as a technique and needs no celebrity. Both cases leave institutions like Pace and MoMA in place as sites of consecration. What differs is who judges: a poet, a technologist and a museum visitor may each apply different standards, and no shared perspective settles between them."
     }
   ],
-  "changeSummary": "Faithful structural package of the proofs' chapter 1, section 1 (The Great Divide); one passage per paragraph; no prose changes and no initial fund entries. v002 (Jay, 2026-11-03): Abramović's MoMA piece corrected from \"a thirty-day event\" to \"a performance ... that ran daily for more than two months\" (it ran 14 March to 31 May 2010), as first made by the evolving edition on 2026-11-02; \"after other\" mended to \"after another\". v003 (Jay, 2026-12-04): two fund entries, jay-z-case-not-bridge and stiles-living-poem-medium-crossing, brought in from the evolving edition (accepted in the author editor from the section's live version) so that they survive a purge of the KV database; the spine is unchanged."
+  "changeSummary": "Faithful structural package of the proofs' chapter 1, section 1 (The Great Divide); one passage per paragraph; no prose changes and no initial fund entries. v002 (Jay, 2026-11-03): Abramović's MoMA piece corrected from \"a thirty-day event\" to \"a performance ... that ran daily for more than two months\" (it ran 14 March to 31 May 2010), as first made by the evolving edition on 2026-11-02; \"after other\" mended to \"after another\". v003 (Jay, 2026-12-04): two fund entries, jay-z-case-not-bridge and stiles-living-poem-medium-crossing, brought in from the evolving edition (accepted in the author editor from the section's live version) so that they survive a purge of the KV database; the spine is unchanged. The Stiles entry's factual claims (MoMA, 2025-26, the lobby, rewritten every 60 minutes, an AI trained on her voice) were checked against MoMA's exhibition page and press release on 2026-12-04 and the entry marked verified."
 }
