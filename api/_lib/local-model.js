@@ -85,17 +85,31 @@ function textOf(content) {
     .join('\n\n');
 }
 
+// Models built on Qwen think aloud before replying unless told not to; at local speeds that thinking can
+// take minutes (2026-12-06: a draft alone ran past vercel dev's five-minute limit). `/no_think` at the
+// end of the system prompt turns it off for Qwen models and is ignored as text by others; the
+// chat-template switch does the same where the server passes it on.
+const NO_THINK = '/no_think';
+// A reply of the text's length (250 words) needs well under this; it caps a runaway generation.
+const LOCAL_MAX_TOKENS = 1500;
+
+function withNoThink(system) {
+  return system.trim() ? `${system}\n\n${NO_THINK}` : NO_THINK;
+}
+
 function toChatCompletion(params, model) {
   const messages = [];
   const system = textOf(params.system);
-  if (system.trim()) messages.push({ role: 'system', content: system });
+  messages.push({ role: 'system', content: withNoThink(system) });
   for (const m of Array.isArray(params.messages) ? params.messages : []) {
     if (!m || (m.role !== 'user' && m.role !== 'assistant')) continue;
     const text = textOf(m.content);
     if (text.trim()) messages.push({ role: m.role, content: text });
   }
-  const body = { model, messages, stream: false };
-  if (Number.isInteger(params.max_tokens) && params.max_tokens > 0) body.max_tokens = params.max_tokens;
+  const body = { model, messages, stream: false, chat_template_kwargs: { enable_thinking: false } };
+  body.max_tokens = Number.isInteger(params.max_tokens) && params.max_tokens > 0
+    ? Math.min(params.max_tokens, LOCAL_MAX_TOKENS)
+    : LOCAL_MAX_TOKENS;
   return body;
 }
 
@@ -152,15 +166,13 @@ function localClient(setting, { fetchImpl = postWithoutTimeout } = {}) {
 // search, so its instructions do not promise it).
 function toReaderCompletion(params, model) {
   const messages = [];
-  if (typeof params.instructions === 'string' && params.instructions.trim()) {
-    messages.push({ role: 'system', content: params.instructions });
-  }
+  messages.push({ role: 'system', content: withNoThink(typeof params.instructions === 'string' ? params.instructions : '') });
   for (const m of Array.isArray(params.input) ? params.input : []) {
     if (!m || (m.role !== 'user' && m.role !== 'assistant')) continue;
     const text = textOf(m.content);
     if (text.trim()) messages.push({ role: m.role, content: text });
   }
-  const body = { model, messages, stream: false };
+  const body = { model, messages, stream: false, chat_template_kwargs: { enable_thinking: false }, max_tokens: LOCAL_MAX_TOKENS };
   const format = params.text && params.text.format;
   if (format && format.type === 'json_schema' && format.schema) {
     body.response_format = {

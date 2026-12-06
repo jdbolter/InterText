@@ -61,8 +61,10 @@ test('H-040: the reader\'s Responses request becomes a chat completion with the 
   assert.deepEqual(body, {
     model: 'hemmingway-1-mlx',
     stream: false,
+    chat_template_kwargs: { enable_thinking: false },
+    max_tokens: 1500,
     messages: [
-      { role: 'system', content: 'You are role-playing as a reader.' },
+      { role: 'system', content: 'You are role-playing as a reader.\n\n/no_think' },
       { role: 'user', content: 'Table of contents.' },
       { role: 'assistant', content: 'Why?' },
       { role: 'user', content: 'Choose your next action now.' },
@@ -102,9 +104,10 @@ test('the Anthropic parameters become a chat completion: system blocks joined, A
   assert.deepEqual(body, {
     model: 'hemmingway-1',
     stream: false,
-    max_tokens: 4096,
+    chat_template_kwargs: { enable_thinking: false },
+    max_tokens: 1500,
     messages: [
-      { role: 'system', content: 'Instructions.\n\nThe passage.\n\nGo on.' },
+      { role: 'system', content: 'Instructions.\n\nThe passage.\n\nGo on.\n\n/no_think' },
       { role: 'user', content: 'Go on.' },
       { role: 'assistant', content: 'A reply.' },
       { role: 'user', content: 'Why?' },
