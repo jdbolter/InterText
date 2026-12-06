@@ -22,11 +22,16 @@ const {
 test('off unless INTERTEXT_LOCAL_MODEL is set; the address defaults to LM Studio', () => {
   assert.equal(localModelSetting({}, 'readers'), null);
   assert.equal(localModelSetting({ INTERTEXT_LOCAL_MODEL: '  ' }, 'readers'), null);
-  assert.deepEqual(localModelSetting({ INTERTEXT_LOCAL_MODEL: ' hemmingway-1 ' }, 'readers'), { model: 'hemmingway-1', baseURL: DEFAULT_BASE_URL });
+  assert.deepEqual(localModelSetting({ INTERTEXT_LOCAL_MODEL: ' hemmingway-1 ' }, 'readers'), { model: 'hemmingway-1', baseURL: DEFAULT_BASE_URL, revision: true });
   assert.deepEqual(
     localModelSetting({ INTERTEXT_LOCAL_MODEL: 'm', INTERTEXT_LOCAL_BASE_URL: 'http://127.0.0.1:5000/v1/' }, 'readers'),
-    { model: 'm', baseURL: 'http://127.0.0.1:5000/v1' },
+    { model: 'm', baseURL: 'http://127.0.0.1:5000/v1', revision: true },
   );
+});
+
+test('H-040: INTERTEXT_LOCAL_REVISION=off turns the local revision pass off', () => {
+  assert.equal(localModelSetting({ INTERTEXT_LOCAL_MODEL: 'm', INTERTEXT_LOCAL_FOR: 'text', INTERTEXT_LOCAL_REVISION: 'off' }, 'text').revision, false);
+  assert.equal(localModelSetting({ INTERTEXT_LOCAL_MODEL: 'm', INTERTEXT_LOCAL_FOR: 'text', INTERTEXT_LOCAL_REVISION: 'on' }, 'text').revision, true);
 });
 
 test('H-040: by default the local model is for the readers; INTERTEXT_LOCAL_FOR gives it the text, or both', () => {
@@ -198,4 +203,32 @@ test('with the local model set only for the readers (the default), the text keep
   assert.equal(anthropicCalls.length, 2);
   assert.equal(anthropicCalls[0].model, 'claude-sonnet-5-5');
   assert.equal(out.body.localModel, undefined);
+});
+
+test('with the local revision off, the local model writes the draft only', async () => {
+  const cwd = process.cwd();
+  process.chdir(path.join(__dirname, '..', '..'));
+  const handler = require('../../api/chat');
+  const localCalls = [];
+  handler.setClient({ messages: { create: async () => { throw new Error('the Anthropic client was called'); } } });
+  handler.setLocalClient({ messages: { create: async (params) => {
+    localCalls.push(params);
+    return { content: [{ type: 'text', text: 'A draft about the world.' }], usage: {} };
+  } } });
+  Object.assign(process.env, { INTERTEXT_LOCAL_MODEL: 'm', INTERTEXT_LOCAL_FOR: 'both', INTERTEXT_LOCAL_REVISION: 'off' });
+  const out = { code: 200, body: null, status(c) { out.code = c; return out; }, json(b) { out.body = b; return out; } };
+  try {
+    await handler({ method: 'POST', body: {
+      textId: 'digital-plenitude', sectionIndex: 0, edition: 'original', message: 'Why?',
+      sectionHistory: [], history: [], shownImages: [], shownMedia: [],
+    } }, out);
+  } finally {
+    for (const k of ['INTERTEXT_LOCAL_MODEL', 'INTERTEXT_LOCAL_FOR', 'INTERTEXT_LOCAL_REVISION']) delete process.env[k];
+    handler.setLocalClient(null);
+    process.chdir(cwd);
+  }
+  assert.equal(out.code, 200, JSON.stringify(out.body));
+  assert.equal(localCalls.length, 1);
+  assert.equal(out.body.revision, undefined);
+  assert.equal(out.body.response, 'A draft about the world.');
 });

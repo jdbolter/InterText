@@ -371,7 +371,8 @@ module.exports = async function handler(req, res) {
     // H-004b: an optional second pass rewrites the draft into the text's voice
     // (ordinary readings only). The draft is returned beside it for measurement.
     let revision = null;
-    if (fullPipeline && text.trim()) {
+    // H-040: a local text may be set to skip its revision (INTERTEXT_LOCAL_REVISION=off).
+    if (fullPipeline && text.trim() && !(local && local.revision === false)) {
       const draft = text;
       const revised = await reviseReply({
         client: local ? draftClient : client,

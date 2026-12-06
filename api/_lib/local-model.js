@@ -13,13 +13,47 @@
 //   INTERTEXT_LOCAL_MODEL     the model's identifier as the server lists it (LM Studio, Developer tab)
 //   INTERTEXT_LOCAL_FOR       readers (default) | text | both
 //   INTERTEXT_LOCAL_BASE_URL  the server's address (default http://localhost:1234/v1)
+//   INTERTEXT_LOCAL_REVISION  on (default) | off: whether the local model also revises its draft. `vercel dev`
+//                             stops a request after five minutes, and a local draft and revision together can
+//                             take longer; off halves the turn (the draft is then what the reader sees).
 //
 // The adapter takes the Anthropic messages.create parameters the handler already builds and returns
 // a response of the same shape, so the rest of the pipeline (markers, citations, media, the revision
 // check) is the same for every model. What only Anthropic offers is dropped on the way: prompt
 // caching marks, thinking settings, the web-search tool.
 
+const http = require('node:http');
+const https = require('node:https');
+
 const DEFAULT_BASE_URL = 'http://localhost:1234/v1';
+
+// A long prompt on a local model can take minutes before the first byte of its reply, longer than fetch
+// waits (300 s). The local clients post through node:http, which waits as long as the server takes.
+function postWithoutTimeout(url, { method = 'POST', headers = {}, body = '' } = {}) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const req = (u.protocol === 'https:' ? https : http).request(u, {
+      method,
+      headers: { ...headers, 'Content-Length': Buffer.byteLength(body) },
+    }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        const text = Buffer.concat(chunks).toString('utf8');
+        resolve({
+          ok: res.statusCode >= 200 && res.statusCode < 300,
+          status: res.statusCode,
+          text: async () => text,
+          json: async () => JSON.parse(text),
+        });
+      });
+      res.on('error', reject);
+    });
+    req.setTimeout(0);
+    req.on('error', reject);
+    req.end(body);
+  });
+}
 const USES = { readers: ['readers'], text: ['text'], both: ['readers', 'text'] };
 
 // `use` is 'text' or 'readers': the setting is returned only if the local model is to do that job.
@@ -34,7 +68,10 @@ function localModelSetting(env = process.env, use = 'text') {
   const base = typeof env.INTERTEXT_LOCAL_BASE_URL === 'string' && env.INTERTEXT_LOCAL_BASE_URL.trim()
     ? env.INTERTEXT_LOCAL_BASE_URL.trim()
     : DEFAULT_BASE_URL;
-  return { model, baseURL: base.replace(/\/+$/, '') };
+  const revision = typeof env.INTERTEXT_LOCAL_REVISION === 'string' && /^(off|no|false|0)$/i.test(env.INTERTEXT_LOCAL_REVISION.trim())
+    ? false
+    : true;
+  return { model, baseURL: base.replace(/\/+$/, ''), revision };
 }
 
 // The text of an Anthropic `system` (a string or an array of text blocks) or message `content`
@@ -85,7 +122,7 @@ function fromChatCompletion(json) {
 }
 
 // A client with the one method the handler and the revision pass use.
-function localClient(setting, { fetchImpl = globalThis.fetch } = {}) {
+function localClient(setting, { fetchImpl = postWithoutTimeout } = {}) {
   return {
     local: true,
     model: setting.model,
@@ -143,7 +180,7 @@ function readerOutputText(json) {
     .trim();
 }
 
-function localResponsesClient(setting, { fetchImpl = globalThis.fetch } = {}) {
+function localResponsesClient(setting, { fetchImpl = postWithoutTimeout } = {}) {
   return {
     local: true,
     model: setting.model,
