@@ -36,12 +36,20 @@ const {
 } = require('./_lib/citations');
 const { systemBlocks } = require('./_lib/system-prompt');
 const { applyMediaTokens, mediaPromptText } = require('./_lib/media');
+const { localClient, localModelSetting } = require('./_lib/local-model');
 
 // The client is made on first use, and a test may put a stand-in in its place (setClient).
 let client = null;
 function getClient() {
   if (!client) client = new Anthropic();
   return client;
+}
+
+// H-039: with INTERTEXT_LOCAL_MODEL set, the draft and the revision go to a model on the author's own
+// computer (LM Studio); a test may put a stand-in in its place (setLocalClient).
+let localStandIn = null;
+function getLocalClient(setting) {
+  return localStandIn || localClient(setting);
 }
 
 const ALLOWED_TEXT_IDS = ['digital-plenitude', 'intertext-paper'];
@@ -253,9 +261,13 @@ module.exports = async function handler(req, res) {
 
   try {
     const client = getClient();
-    const response = await client.messages.create({
+    // H-039: a local model writes the draft (and revises it) when one is set; editorial readings that
+    // force a tool call stay on the editorial model.
+    const local = toolDelivery ? null : localModelSetting();
+    const draftClient = local ? getLocalClient(local) : client;
+    const response = await draftClient.messages.create({
       // Editorial readings force a tool call, which needs a model that supports it (see editorialModel).
-      model: toolDelivery ? editorialModel(config) : textModel(config),
+      model: local ? local.model : (toolDelivery ? editorialModel(config) : textModel(config)),
       // 2048 was too tight: adaptive thinking can consume the whole budget on a hard
       // turn, leaving no tokens for the actual reply and forcing the empty-completion
       // 502 below — confirmed in practice by several consecutive real turns. Response
@@ -269,7 +281,7 @@ module.exports = async function handler(req, res) {
       // Keep the two editorial conditions controlled: neither may acquire new
       // substantive material from web search. Ordinary/evolving readings retain
       // the existing bounded search capability.
-      ...(toolDelivery
+      ...(local ? {} : toolDelivery
         ? {
             tools: [buildEditorialDeliveryTool(offeredFundEntryIds)],
             tool_choice: {
@@ -362,7 +374,8 @@ module.exports = async function handler(req, res) {
     if (fullPipeline && text.trim()) {
       const draft = text;
       const revised = await reviseReply({
-        client,
+        client: local ? draftClient : client,
+        ...(local ? { model: local.model } : {}),
         config,
         readerMessage: continuing ? '' : message,
         continuing,
@@ -404,6 +417,7 @@ module.exports = async function handler(req, res) {
       ...(revision ? { revision, usage: response.usage || null } : {}),
       ...(notes ? { notes } : {}),
       ...(mediaApplied.media ? { media: mediaApplied.media } : {}),
+      ...(local ? { localModel: local.model } : {}),
     });
   } catch (err) {
     console.error(err);
@@ -412,3 +426,4 @@ module.exports = async function handler(req, res) {
 };
 
 module.exports.setClient = (c) => { client = c; };
+module.exports.setLocalClient = (c) => { localStandIn = c; };

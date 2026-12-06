@@ -98,9 +98,12 @@ function checkRevision(draft, revised) {
   return { ok: true, text };
 }
 
-async function reviseReply({ client, config, readerMessage, continuing, draft, shown = null, sectionText = null, mainLine = null }) {
-  const rc = revisionConfig(config);
-  if (!rc || !String(draft || '').trim()) return { text: draft, applied: false, reason: 'not configured' };
+// H-039: `model`, when given, replaces the configured model (a local model; see local-model.js); the
+// configured instructions, word limit and checks are the same.
+async function reviseReply({ client, config, readerMessage, continuing, draft, shown = null, sectionText = null, mainLine = null, model = null }) {
+  const configured = revisionConfig(config);
+  if (!configured || !String(draft || '').trim()) return { text: draft, applied: false, reason: 'not configured' };
+  const rc = model ? { ...configured, model, thinking: undefined } : configured;
   try {
     // What the work holds for the section is the same on every turn of it, so it goes in the
     // system prompt behind the instructions and is cached there (2026-11-14); the rest of the
@@ -116,7 +119,7 @@ async function reviseReply({ client, config, readerMessage, continuing, draft, s
     const response = await client.messages.create({
       model: rc.model,
       max_tokens: rc.maxTokens,
-      thinking: rc.thinking,
+      ...(rc.thinking ? { thinking: rc.thinking } : {}),
       system: passage
         ? [...stable, { type: 'text', text: passage, cache_control: { type: 'ephemeral' } }]
         : (style ? stable : rc.instructions),
