@@ -15,6 +15,7 @@ const { extractPublicSectionData } = require('./lib/publicContent');
 const { requireOpenAiApiKey, getReaderModel } = require('./lib/env');
 const chatClient = require('./lib/chatClient');
 const { createReader } = require('./lib/openaiReader');
+const { localModelSetting, localResponsesClient } = require('../api/_lib/local-model');
 const { runSession } = require('./lib/session');
 const { writeRun } = require('./lib/transcript');
 const { loadEditorialSection } = require('../api/_lib/editorial-reading');
@@ -45,19 +46,28 @@ async function main(argv) {
     loadEditorialSection({ textId: opts.text, sectionIndex: opts.section - 1 });
   }
 
-  const apiKey = requireOpenAiApiKey();
-  const readerModel = opts.readerModel || getReaderModel();
+  // H-040: with INTERTEXT_LOCAL_MODEL set (and INTERTEXT_LOCAL_FOR readers or both), the reader is
+  // simulated by the local model, without web search and without an OpenAI key.
+  const local = localModelSetting(process.env, 'readers');
+  const readerModel = local ? local.model : (opts.readerModel || getReaderModel());
 
   await chatClient.checkServerReachable(opts.baseUrl);
 
-  const OpenAI = require('openai');
-  const client = new OpenAI({ apiKey });
-  const reader = createReader({ client, model: readerModel, profile });
+  let client;
+  if (local) {
+    client = localResponsesClient(local);
+  } else {
+    const apiKey = requireOpenAiApiKey();
+    const OpenAI = require('openai');
+    client = new OpenAI({ apiKey });
+  }
+  const readerProfile = local && profile.allowWebSearch ? { ...profile, allowWebSearch: false } : profile;
+  const reader = createReader({ client, model: readerModel, profile: readerProfile });
 
   const startedAt = new Date().toISOString();
   process.stdout.write(
     `Starting synthetic reader — text: ${textEntry.id}, section: ${opts.section}, profile: ${profile.id}, ` +
-      `edition: ${opts.edition}, model: ${readerModel}, turns: ${opts.turns}\n`
+      `edition: ${opts.edition}, model: ${readerModel}${local ? ' (local, no web search)' : ''}, turns: ${opts.turns}\n`
   );
 
   const result = await runSession({
@@ -95,6 +105,7 @@ async function main(argv) {
     profilePrompt: profile.instructions,
     edition: opts.edition,
     readerModel,
+    ...(local ? { readerLocal: true, readerWebSearch: false } : {}),
     baseUrl: opts.baseUrl,
     maxTurns: opts.turns,
     startedAt,

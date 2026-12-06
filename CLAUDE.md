@@ -80,11 +80,14 @@ respond to their readers and evolve as they are read." A test checks both entrie
   forces a tool, so it stays on `claude-sonnet-5` (`editorialModel`).
 - **Thinking off is set per model:** `{type:'between_tools'}` on 5.5, `{type:'disabled'}` on 5 (`thinkingOff`).
 - **`npm run check-models`** tries each kind of call against the real API.
-- **A local model (H-039, branch `dev-local`).** With `INTERTEXT_LOCAL_MODEL` set (the model's identifier in LM
-  Studio; `INTERTEXT_LOCAL_BASE_URL` if not `http://localhost:1234/v1`), the draft and the revision pass go to that
-  model through `api/_lib/local-model.js`, which speaks the OpenAI chat-completions protocol and drops what only
-  Anthropic offers (caching marks, thinking, web search). Evolution and editorial readings stay on Anthropic. Unset,
-  nothing changes. Only for `npm run dev` and reading rounds: the live site cannot reach the author's computer.
+- **A local model (H-039, H-040; branch `dev-local`).** `INTERTEXT_LOCAL_MODEL` names a model served by LM Studio
+  (its identifier there; `INTERTEXT_LOCAL_BASE_URL` if not `http://localhost:1234/v1`). `INTERTEXT_LOCAL_FOR` says
+  what it does: `readers` (the default) simulates the synthetic readers, without web search or an OpenAI key, while
+  the text keeps Sonnet; `text` writes the draft and the revision pass; `both`. `api/_lib/local-model.js` speaks the
+  OpenAI chat-completions protocol (structured output for the reader's action) and drops what only Anthropic or
+  OpenAI's Responses API offer (caching marks, thinking, web search). Evolution and editorial readings always stay
+  on Anthropic. Unset, nothing changes. Only on the author's computer: the live site cannot reach it. A local text
+  model took about three minutes a turn (2026-12-06): fit for batch work, not for reading.
 
 ## *The Digital Plenitude* (`digital-plenitude/`)
 The whole book: the proofs' nine chapters, 49 sections. The reader's page names it *The Digital Plenitude*, with no

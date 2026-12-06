@@ -263,7 +263,7 @@ module.exports = async function handler(req, res) {
     const client = getClient();
     // H-039: a local model writes the draft (and revises it) when one is set; editorial readings that
     // force a tool call stay on the editorial model.
-    const local = toolDelivery ? null : localModelSetting();
+    const local = toolDelivery ? null : localModelSetting(process.env, 'text');
     const draftClient = local ? getLocalClient(local) : client;
     const response = await draftClient.messages.create({
       // Editorial readings force a tool call, which needs a model that supports it (see editorialModel).

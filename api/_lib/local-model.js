@@ -4,12 +4,14 @@
 // server that speaks the OpenAI chat-completions protocol) on the author's own computer.
 //
 // Off unless INTERTEXT_LOCAL_MODEL is set (in .env.local or on the command line), so that a text's
-// config, its tests and the live site are unchanged. When it is set, the draft and the revision go to
-// that model; everything else (evolution, editorial proposals, the synthetic readers) stays where it
-// was. The live site cannot reach a model on the author's computer: this is for `npm run dev` and
-// reading rounds only.
+// config, its tests and the live site are unchanged. When it is set, INTERTEXT_LOCAL_FOR says what the
+// local model does (H-040): 'readers' (the default) simulates the synthetic readers, while the text keeps
+// its own model; 'text' writes the text's draft and revision; 'both' does both. Evolution and editorial
+// proposals always stay where they were. The live site cannot reach a model on the author's computer:
+// this is for `npm run dev` and reading rounds only.
 //
 //   INTERTEXT_LOCAL_MODEL     the model's identifier as the server lists it (LM Studio, Developer tab)
+//   INTERTEXT_LOCAL_FOR       readers (default) | text | both
 //   INTERTEXT_LOCAL_BASE_URL  the server's address (default http://localhost:1234/v1)
 //
 // The adapter takes the Anthropic messages.create parameters the handler already builds and returns
@@ -18,10 +20,17 @@
 // caching marks, thinking settings, the web-search tool.
 
 const DEFAULT_BASE_URL = 'http://localhost:1234/v1';
+const USES = { readers: ['readers'], text: ['text'], both: ['readers', 'text'] };
 
-function localModelSetting(env = process.env) {
+// `use` is 'text' or 'readers': the setting is returned only if the local model is to do that job.
+function localModelSetting(env = process.env, use = 'text') {
   const model = typeof env.INTERTEXT_LOCAL_MODEL === 'string' ? env.INTERTEXT_LOCAL_MODEL.trim() : '';
   if (!model) return null;
+  const scope = typeof env.INTERTEXT_LOCAL_FOR === 'string' && env.INTERTEXT_LOCAL_FOR.trim()
+    ? env.INTERTEXT_LOCAL_FOR.trim().toLowerCase()
+    : 'readers';
+  if (!USES[scope]) throw new Error(`INTERTEXT_LOCAL_FOR must be readers, text or both (it is "${env.INTERTEXT_LOCAL_FOR}").`);
+  if (!USES[scope].includes(use)) return null;
   const base = typeof env.INTERTEXT_LOCAL_BASE_URL === 'string' && env.INTERTEXT_LOCAL_BASE_URL.trim()
     ? env.INTERTEXT_LOCAL_BASE_URL.trim()
     : DEFAULT_BASE_URL;
@@ -99,10 +108,71 @@ function localClient(setting, { fetchImpl = globalThis.fetch } = {}) {
   };
 }
 
+// H-040: the synthetic reader asks for its action through OpenAI's Responses interface, with a JSON
+// schema the reply must follow. This client takes those parameters and asks the local server for a chat
+// completion with the same schema (structured output), returning `output_text` as the Responses API
+// does. Web search is not available locally: the tools are dropped (the reader's profile is run without
+// search, so its instructions do not promise it).
+function toReaderCompletion(params, model) {
+  const messages = [];
+  if (typeof params.instructions === 'string' && params.instructions.trim()) {
+    messages.push({ role: 'system', content: params.instructions });
+  }
+  for (const m of Array.isArray(params.input) ? params.input : []) {
+    if (!m || (m.role !== 'user' && m.role !== 'assistant')) continue;
+    const text = textOf(m.content);
+    if (text.trim()) messages.push({ role: m.role, content: text });
+  }
+  const body = { model, messages, stream: false };
+  const format = params.text && params.text.format;
+  if (format && format.type === 'json_schema' && format.schema) {
+    body.response_format = {
+      type: 'json_schema',
+      json_schema: { name: format.name || 'response', strict: format.strict !== false, schema: format.schema },
+    };
+  }
+  return body;
+}
+
+// The JSON the reader asked for, without thinking aloud or a code fence around it.
+function readerOutputText(json) {
+  const choice = json && Array.isArray(json.choices) ? json.choices[0] : null;
+  return stripThinking(choice && choice.message ? choice.message.content : '')
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '')
+    .trim();
+}
+
+function localResponsesClient(setting, { fetchImpl = globalThis.fetch } = {}) {
+  return {
+    local: true,
+    model: setting.model,
+    responses: {
+      async create(params) {
+        const res = await fetchImpl(`${setting.baseURL}/chat/completions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(toReaderCompletion(params, setting.model)),
+        });
+        if (!res.ok) {
+          const detail = await res.text().catch(() => '');
+          const err = new Error(`local model ${setting.model} at ${setting.baseURL}: ${res.status} ${detail.slice(0, 200)}`);
+          err.status = res.status;
+          throw err;
+        }
+        return { output_text: readerOutputText(await res.json()) };
+      },
+    },
+  };
+}
+
 module.exports = {
   DEFAULT_BASE_URL,
   fromChatCompletion,
   localClient,
+  localResponsesClient,
+  readerOutputText,
+  toReaderCompletion,
   localModelSetting,
   stripThinking,
   textOf,
