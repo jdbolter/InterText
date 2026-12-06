@@ -68,3 +68,31 @@ test('chatClient.js never references the evolve endpoint', () => {
   assert.doesNotMatch(src, /\/api\/evolve/);
   assert.deepEqual(Object.keys(require('../lib/chatClient')).sort(), ['checkServerReachable', 'postChat']);
 });
+
+// H-040: with a local model writing the text, a turn can take longer than fetch waits (300 s); the request
+// is then made through node:http, which waits as long as the server takes.
+test('with the local model writing the text, postChat waits without fetch', async (t) => {
+  const http = require('node:http');
+  withFetch(t, async () => { throw new Error('fetch should not be used'); });
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => setTimeout(() => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ response: 'Late but here.', echo: JSON.parse(body).message }));
+    }, 50));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const data = await postChat(base, { message: 'Hello?' }, { INTERTEXT_LOCAL_MODEL: 'm', INTERTEXT_LOCAL_FOR: 'both' });
+  assert.deepEqual(data, { response: 'Late but here.', echo: 'Hello?' });
+});
+
+test('with the local model only for the readers, postChat still uses fetch', async (t) => {
+  let used = false;
+  withFetch(t, async () => { used = true; return fakeResponse({ body: '{"response":"ok"}' }); });
+  const data = await postChat('http://localhost:3000', { message: 'x' }, { INTERTEXT_LOCAL_MODEL: 'm' });
+  assert.ok(used);
+  assert.equal(data.response, 'ok');
+});

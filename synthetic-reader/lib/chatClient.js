@@ -6,6 +6,10 @@
 // visibly, not something to bolt on here.
 'use strict';
 
+const http = require('node:http');
+const https = require('node:https');
+const { localModelSetting } = require('../../api/_lib/local-model');
+
 /**
  * Confirms {baseUrl} is actually serving before a run starts, so a run fails fast
  * with a clear message instead of failing confusingly on its first turn.
@@ -33,17 +37,22 @@ async function checkServerReachable(baseUrl) {
  * on a connection failure or a non-2xx response — callers don't need to inspect
  * res.ok themselves.
  */
-async function postChat(baseUrl, body) {
+async function postChat(baseUrl, body, env = process.env) {
   let res;
   try {
-    res = await fetch(`${baseUrl}/api/chat`, {
+    // H-040: a text written by a local model can take more than five minutes a turn, longer than
+    // fetch will wait for a response (300 s). With the local model writing the text, the request is
+    // made without that limit.
+    const post = localModelSetting(env, 'text') ? postWithoutTimeout : fetch;
+    res = await post(`${baseUrl}/api/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
   } catch (err) {
+    const cause = err && err.cause && (err.cause.code || err.cause.message);
     throw new Error(
-      `Request to ${baseUrl}/api/chat failed: ${err.message}. Is \`vercel dev\` still running?`
+      `Request to ${baseUrl}/api/chat failed: ${err.message}${cause ? ` (${cause})` : ''}. Is \`vercel dev\` still running?`
     );
   }
 
@@ -59,6 +68,29 @@ async function postChat(baseUrl, body) {
     throw new Error(`${baseUrl}/api/chat returned ${res.status}: ${data.error || text.slice(0, 300)}`);
   }
   return data;
+}
+
+// A POST that waits as long as the server takes, returning what postChat reads of a fetch response. Private:
+// postChat calls it only for its own /api/chat URL (the guards in noEvolve.test.js pin the exports).
+function postWithoutTimeout(url, { method = 'POST', headers = {}, body = '' } = {}) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const req = (u.protocol === 'https:' ? https : http).request(u, {
+      method,
+      headers: { ...headers, 'Content-Length': Buffer.byteLength(body) },
+    }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        const text = Buffer.concat(chunks).toString('utf8');
+        resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, text: async () => text });
+      });
+      res.on('error', reject);
+    });
+    req.setTimeout(0);
+    req.on('error', reject);
+    req.end(body);
+  });
 }
 
 module.exports = { checkServerReachable, postChat };
