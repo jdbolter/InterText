@@ -87,7 +87,8 @@ respond to their readers and evolve as they are read." A test checks both entrie
   OpenAI chat-completions protocol (structured output for the reader's action) and drops what only Anthropic or
   OpenAI's Responses API offer (caching marks, thinking, web search). Evolution and editorial readings always stay
   on Anthropic. Unset, nothing changes. Only on the author's computer: the live site cannot reach it. A local text
-  model took about three minutes a turn (2026-12-06): fit for batch work, not for reading.
+  model took about three minutes a turn (2026-12-06), and no overnight round completed: judged unsuitable
+  (2026-12-07). **Read `LOCAL-MODELS.md`** for what was tried, what failed and why. The branch is kept as a record.
 
 ## *The Digital Plenitude* (`digital-plenitude/`)
 The whole book: the proofs' nine chapters, 49 sections. The reader's page names it *The Digital Plenitude*, with no
