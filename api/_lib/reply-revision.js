@@ -1,6 +1,6 @@
 'use strict';
 
-const { thinkingOff } = require('./text-extras');
+const { thinkingOff, lowEffort } = require('./text-extras');
 const { countWords } = require('./words');
 
 // H-004b: an optional second pass that rewrites a text's draft reply into its voice
@@ -117,6 +117,7 @@ async function reviseReply({ client, config, readerMessage, continuing, draft, s
       model: rc.model,
       max_tokens: rc.maxTokens,
       thinking: rc.thinking,
+      ...lowEffort(rc.model),
       system: passage
         ? [...stable, { type: 'text', text: passage, cache_control: { type: 'ephemeral' } }]
         : (style ? stable : rc.instructions),

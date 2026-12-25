@@ -4,10 +4,12 @@
 // Prints OK or the API's error for each; costs a fraction of a cent.
 
 const Anthropic = require('@anthropic-ai/sdk');
-const { DEFAULT_EDITORIAL_MODEL, DEFAULT_TEXT_MODEL, thinkingOff } = require('../api/_lib/text-extras');
+const { DEFAULT_EDITORIAL_MODEL, DEFAULT_TEXT_MODEL, thinkingOff, lowEffort } = require('../api/_lib/text-extras');
 
 const client = new Anthropic();
-const model = DEFAULT_TEXT_MODEL;
+// Trial: pass a model on the command line to test it instead of the default:
+//   npm run check-models -- claude-sonnet-5-6
+const model = process.argv[2] || DEFAULT_TEXT_MODEL;
 const tool = {
   name: 'deliver',
   description: 'Deliver the answer.',
@@ -21,7 +23,7 @@ const checks = [
     messages: [{ role: 'user', content: 'In five words, what is a symphony orchestra?' }],
   }],
   ['revision and evolution (thinking off)', {
-    model, max_tokens: 200, thinking: thinkingOff(model),
+    model, max_tokens: 200, thinking: thinkingOff(model), ...lowEffort(model),
     messages: [{ role: 'user', content: 'Rewrite in four words: The orchestra went bankrupt in 2011.' }],
   }],
   [`editorial readings and editorial evolution on ${DEFAULT_EDITORIAL_MODEL} (adaptive thinking, forced tool)`, {

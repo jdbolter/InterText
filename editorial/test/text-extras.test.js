@@ -12,6 +12,7 @@ const {
   editorialModel,
   textModel,
   thinkingOff,
+  lowEffort,
 } = require('../../api/_lib/text-extras');
 const {
   buildContinuationInstructions,
@@ -108,6 +109,9 @@ test('the reply model defaults to claude-sonnet-5-5 for every text (H-007)', () 
 test('thinking is turned off in each model\'s own way', () => {
   assert.deepEqual(thinkingOff('claude-sonnet-5-5'), { type: 'between_tools' });
   assert.deepEqual(thinkingOff('claude-sonnet-5'), { type: 'disabled' });
+  assert.deepEqual(thinkingOff('claude-sonnet-5-6'), { type: 'adaptive' });
+  assert.deepEqual(lowEffort('claude-sonnet-5-6'), { output_config: { effort: 'low' } });
+  assert.deepEqual(lowEffort('claude-sonnet-5-5'), {});
 });
 
 test('the main line is handed to the model only when a text has one (H-009)', () => {

@@ -2,7 +2,7 @@ const path = require('path');
 
 module.exports = {
   // H-004a: the model that writes this text's replies and evolves its sections (H-007: now also the shared default).
-  model: 'claude-sonnet-5-5',
+  model: 'claude-sonnet-5-6',
 
   // H-007: how the conversation names this text's voice when it is folded into an evolved section.
   voiceName: 'Text',
@@ -319,9 +319,9 @@ Text: Prestige matters most to those who confer it and those who seek it. Artist
 
   // H-004b: a second pass rewrites each draft reply into the voice before the reader sees it.
   revision: {
-    model: 'claude-sonnet-5-5',
-    // claude-sonnet-5-5 rejects { type: 'disabled' }; 'between_tools' is its way of turning thinking off.
-    thinking: { type: 'between_tools' },
+    model: 'claude-sonnet-5-6',
+    // No `thinking` here: thinkingOff(model) in api/_lib/text-extras.js gives each model its own way of
+    // turning thinking off (5.5: 'between_tools'; 5.6: adaptive at low effort).
     instructions: `You revise the replies of an interactive work on the collapse of cultural hierarchy and the rise of media plenitude. The work speaks for itself, in the third person, about the world: people, works, institutions, audiences, media, movements and periods. Each reply answers a reader in conversation.
 
 You receive the argument here, in brief, what the reader has been shown so far (the opening box and the work's earlier replies), what the work holds for this section (for your reference: the reader has not read it), the reader's words, and the work's draft reply. Return the reply revised so that every sentence speaks about the world in that voice, and so that a reader who knows only what they have been shown can follow it.

@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { evolveEditorialSection } = require('./_lib/editorial-evolution');
-const { editorialModel, textModel, thinkingOff } = require('./_lib/text-extras');
+const { editorialModel, textModel, thinkingOff, lowEffort } = require('./_lib/text-extras');
 const { citationMarkersOn, loadReferences, plainCitations } = require('./_lib/citations');
 const { formatSpine } = require('./_lib/editorial-package');
 const {
@@ -208,6 +208,7 @@ module.exports = async function handler(req, res) {
       model: textModel(config),
       max_tokens: maxTokens,
       thinking: thinkingOff(textModel(config)),
+      ...lowEffort(textModel(config)),
       system: systemPrompt,
       messages: [
         {

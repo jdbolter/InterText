@@ -32,9 +32,17 @@ function editorialModel(config) {
 // Models differ in how thinking is turned off. claude-sonnet-5 takes { type: 'disabled' };
 // claude-sonnet-5-5 rejects that and takes { type: 'between_tools' } (it then does not
 // think before replying). Found on 2026-10-30, when every H-004b revision call failed.
-const THINKING_OFF = { 'claude-sonnet-5-5': 'between_tools' };
+// claude-sonnet-5-6 (trial, 2026-12-22) rejects both 'disabled' and 'between_tools' ("Use
+// thinking.type.adaptive and to minimize thinking, set output_config.effort to low"), so for it
+// "thinking off" is adaptive thinking at low effort: thinkingOff gives the thinking type and
+// lowEffort gives the output_config to send beside it.
+const THINKING_OFF = { 'claude-sonnet-5-5': 'between_tools', 'claude-sonnet-5-6': 'adaptive' };
+const LOW_EFFORT_MODELS = new Set(['claude-sonnet-5-6']);
 function thinkingOff(model) {
   return { type: THINKING_OFF[model] || 'disabled' };
+}
+function lowEffort(model) {
+  return LOW_EFFORT_MODELS.has(model) ? { output_config: { effort: 'low' } } : {};
 }
 
 // H-014: a text whose config lists `chapters` ({ number, title, firstSection, point }, in order)
@@ -126,4 +134,5 @@ module.exports = {
   sectionLabelLine,
   textModel,
   thinkingOff,
+  lowEffort,
 };
